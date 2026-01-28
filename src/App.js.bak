@@ -1,0 +1,27 @@
+import { useEffect, useState } from "react";
+import { useAuth } from "./hooks/useAuth";
+import Login from "./components/Login";
+import Header from "./components/Header";
+import Dashboard from "./components/Dashboard";
+import "./styles/global.css";
+
+export default function App() {
+  const { user, login, logout } = useAuth();
+  const [theme, setTheme] = useState(
+    localStorage.getItem("theme") || "light"
+  );
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    localStorage.setItem("theme", theme);
+  }, [theme]);
+
+  if (!user) return <Login login={login} />;
+
+  return (
+    <div className="app">
+      <Header user={user} logout={logout} setTheme={setTheme} />
+      <Dashboard user={user} />
+    </div>
+  );
+}

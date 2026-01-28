@@ -1,0 +1,78 @@
+import { useState } from "react";
+import { PRIORITIES } from "../constants";
+import Board from "./Board";
+import TaskModal from "./TaskModal";
+import Analytics from "./Analytics";
+
+export default function Dashboard({ user }) {
+  const [tasks, setTasks] = useState([
+    {
+      id: crypto.randomUUID(),
+      title: "Design Landing Page",
+      description: "Create responsive UI",
+      status: "Todo",
+      priority: "High",
+      due: "2026-02-10",
+      time: 0,
+      running: false,
+      subtasks: [
+        { text: "Wireframe", done: true },
+        { text: "Final UI", done: false }
+      ]
+    }
+  ]);
+
+  const [activeTask, setActiveTask] = useState(null);
+  const [search, setSearch] = useState("");
+  const [priority, setPriority] = useState("");
+
+  const moveTask = (id, status) =>
+    setTasks(t => t.map(task => task.id === id ? { ...task, status } : task));
+
+  const updateTask = (updated) =>
+    setTasks(t => t.map(task => task.id === updated.id ? updated : task));
+
+  const filtered = tasks.filter(t =>
+    t.title.toLowerCase().includes(search.toLowerCase()) &&
+    (!priority || t.priority === priority)
+  );
+
+  return (
+    <div className="dashboard">
+      <div className="dashboard__main">
+        <div className="toolbar">
+          <input 
+            className="toolbar__search"
+            placeholder="Search tasks..." 
+            onChange={e => setSearch(e.target.value)} 
+          />
+          <select 
+            className="toolbar__filter"
+            onChange={e => setPriority(e.target.value)}
+          >
+            <option value="">All Priorities</option>
+            {PRIORITIES.map(p => <option key={p}>{p}</option>)}
+          </select>
+        </div>
+
+        <Board
+          tasks={filtered}
+          moveTask={moveTask}
+          user={user}
+          openTask={setActiveTask}
+        />
+      </div>
+
+      <Analytics tasks={tasks} />
+
+      {activeTask && (
+        <TaskModal
+          task={activeTask}
+          close={() => setActiveTask(null)}
+          save={updateTask}
+          canEdit={user.role !== "Viewer"}
+        />
+      )}
+    </div>
+  );
+}

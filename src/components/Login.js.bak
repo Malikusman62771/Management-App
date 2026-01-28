@@ -1,0 +1,31 @@
+import { useState } from "react";
+import { ROLES } from "../constants";
+
+export default function Login({ login }) {
+  const [name, setName] = useState("");
+  const [role, setRole] = useState("Editor");
+
+  return (
+    <div className="login">
+      <h1 className="login__title">Project Manager Pro</h1>
+      <p className="login__subtitle">Collaborate. Track. Deliver.</p>
+      <input 
+        className="login__input" 
+        placeholder="Username" 
+        onChange={e => setName(e.target.value)} 
+      />
+      <select 
+        className="login__select"
+        onChange={e => setRole(e.target.value)}
+      >
+        {ROLES.map(r => <option key={r}>{r}</option>)}
+      </select>
+      <button 
+        className="login__button"
+        onClick={() => login(name, role)}
+      >
+        Enter Workspace
+      </button>
+    </div>
+  );
+}

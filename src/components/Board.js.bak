@@ -1,0 +1,43 @@
+import { useRef } from "react";
+import { COLUMNS } from "../constants";
+
+export default function Board({ tasks, moveTask, user, openTask }) {
+  const dragId = useRef(null);
+
+  return (
+    <div className="board">
+      {COLUMNS.map(col => {
+        const colTasks = tasks.filter(t => t.status === col);
+        return (
+          <div
+            key={col}
+            className="column"
+            onDragOver={e => e.preventDefault()}
+            onDrop={() => moveTask(dragId.current, col)}
+          >
+            <h3 className="column__header">
+              {col} <span className="column__count">({colTasks.length})</span>
+            </h3>
+
+            {colTasks.length === 0 && (
+              <p className="column__empty">No tasks here</p>
+            )}
+
+            {colTasks.map(task => (
+              <div
+                key={task.id}
+                className={`card card--${task.priority.toLowerCase()}`}
+                draggable={user.role !== "Viewer"}
+                onDragStart={() => (dragId.current = task.id)}
+                onClick={() => openTask(task)}
+              >
+                <strong className="card__title">{task.title}</strong>
+                <small className="card__priority">{task.priority} priority</small>
+              </div>
+            ))}
+          </div>
+        );
+      })}
+    </div>
+  );
+}

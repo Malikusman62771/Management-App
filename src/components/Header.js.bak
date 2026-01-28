@@ -1,0 +1,26 @@
+export default function Header({ user, logout, setTheme }) {
+  return (
+    <header className="header">
+      <div className="header__user-info">
+        <strong className="header__username">{user.name}</strong>
+        <span className="header__role">{user.role}</span>
+      </div>
+      <div className="header__actions">
+        <select 
+          className="header__theme-select"
+          onChange={e => setTheme(e.target.value)}
+        >
+          <option value="light">Light</option>
+          <option value="dark">Dark</option>
+          <option value="contrast">High Contrast</option>
+        </select>
+        <button 
+          className="header__logout-btn"
+          onClick={logout}
+        >
+          Logout
+        </button>
+      </div>
+    </header>
+  );
+}

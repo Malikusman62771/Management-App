@@ -1,0 +1,35 @@
+import { useRef, useEffect } from "react";
+
+export default function Analytics({ tasks }) {
+  const canvasRef = useRef();
+
+  const completed = tasks.filter(t => t.status === "Done").length;
+  const overdue = tasks.filter(t => new Date(t.due) < new Date()).length;
+
+  useEffect(() => {
+    const ctx = canvasRef.current.getContext("2d");
+    ctx.clearRect(0, 0, 300, 150);
+    ctx.beginPath();
+    tasks.forEach((t, i) =>
+      ctx.lineTo(i * 60, 140 - t.time)
+    );
+    ctx.stroke();
+  }, [tasks]);
+
+  return (
+    <aside className="analytics">
+      <h3 className="analytics__title">Analytics</h3>
+      <div className="analytics__stats">
+        <p className="analytics__stat">Total Tasks: {tasks.length}</p>
+        <p className="analytics__stat">Completed: {completed}</p>
+        <p className="analytics__stat">Overdue: {overdue}</p>
+      </div>
+      <canvas 
+        ref={canvasRef} 
+        className="analytics__chart"
+        width="300" 
+        height="150" 
+      />
+    </aside>
+  );
+}

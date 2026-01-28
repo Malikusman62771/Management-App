@@ -1,0 +1,74 @@
+import { useState, useEffect } from "react";
+
+export default function TaskModal({ task, close, save, canEdit }) {
+  const [local, setLocal] = useState(task);
+
+  useEffect(() => {
+    if (!local.running) return;
+    const t = setInterval(() =>
+      setLocal(l => ({ ...l, time: l.time + 1 }))
+    , 1000);
+    return () => clearInterval(t);
+  }, [local.running]);
+
+  const progress =
+    (local.subtasks.filter(s => s.done).length / local.subtasks.length) * 100 || 0;
+
+  return (
+    <div className="modal">
+      <div className="modal__box">
+        <h2 className="modal__title">Task Details</h2>
+
+        <input 
+          className={`modal__input ${!canEdit ? 'modal__input--disabled' : ''}`}
+          disabled={!canEdit} 
+          value={local.title}
+          onChange={e => setLocal({ ...local, title: e.target.value })} 
+        />
+
+        <textarea 
+          className={`modal__textarea ${!canEdit ? 'modal__textarea--disabled' : ''}`}
+          disabled={!canEdit} 
+          value={local.description}
+          onChange={e => setLocal({ ...local, description: e.target.value })} 
+        />
+
+        <p className="modal__due-date"><b>Due:</b> {local.due}</p>
+
+        <div className="progress">
+          <div 
+            className="progress__bar" 
+            style={{ width: `${progress}%` }} 
+          />
+        </div>
+        <small className="progress__text">{Math.round(progress)}% completed</small>
+
+        <p className="modal__timer">⏱ Time Spent: {local.time}s</p>
+
+        {canEdit && (
+          <button 
+            className="modal__timer-btn"
+            onClick={() => setLocal({ ...local, running: !local.running })}
+          >
+            {local.running ? "Pause Timer" : "Start Timer"}
+          </button>
+        )}
+
+        <div className="modal__actions">
+          <button 
+            className="modal__btn modal__btn--save"
+            onClick={() => save(local)}
+          >
+            Save
+          </button>
+          <button 
+            className="modal__btn modal__btn--close"
+            onClick={close}
+          >
+            Close
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
